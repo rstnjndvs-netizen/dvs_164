@@ -1,0 +1,185 @@
+/* css Zen Garden submission 164 - 'Chien', by Alex Miller */
+/* css released under Creative Commons License */
+
+/* RESET & GLOBAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+}
+
+body {
+    background: transparent url(you.gif) repeat center fixed;
+    font-family: verdana, arial, serif;
+    font-size: 11px;
+    text-align: center;
+    padding: 20px;
+    margin: 0;
+    line-height: 16px;
+    color: #333;
+}
+
+/* MAIN WRAPPER */
+.page-wrapper {
+    width: 633px;
+    margin: 0 auto;
+    border-top: 1px solid #bc4747;
+    background: url(iii.png) no-repeat bottom;
+    text-align: left;
+    position: relative;
+    top: -1px;
+}
+
+/* HEADER - ALIGNED WITH H3 */
+header {
+    background-image: url(f&j.gif);
+    height: 332px;
+    background-size: cover; 
+    background-repeat: no-repeat;
+    background-position: center; 
+    /* MATCHED MARGIN: 8px left margin to align with the .preamble h3 */
+    margin: 20px 0 10px 8px; 
+    /* Reduced width slightly so it doesn't overflow the right side */
+    width: 617px; 
+    display: block;
+}
+h3.select {
+    background-image: url(desngs.gif);
+    width: 192px;
+    height: 45px;
+    text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+	margin-top: 10px;
+}
+header h1,
+header h2 {
+    display: none;
+}
+
+/* MAIN CONTENT */
+.preamble,
+.supporting {
+    margin: 0 0 0 8px;
+    width: 389px;
+}
+
+.preamble h3,
+.supporting h3 {
+    margin-top: 10px;
+}
+
+.preamble p,
+.supporting p,
+.summary p {
+    margin: 10px 15px;
+}
+
+/* SIDEBAR + SUMMARY */
+.summary,
+.sidebar {
+    position: absolute;
+    left: 435px;
+    width: 192px;
+}
+
+.summary {
+    top: 360px;
+    background: url(summ.gif) no-repeat;
+    padding-top: 39px;
+    color: #000;
+}
+
+.sidebar {
+    top: 526px;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    width: 633px;
+    padding: 10px 0;
+    margin: 0 auto;
+}
+
+footer a {
+    font-weight: bold;
+}
+
+/* SECTION HEADERS */
+.preamble h3 {
+    padding-top: 39px;
+    color: #000;
+    background: url(road2e.gif) no-repeat;
+    text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.explanation h3, .participation h3, .benefits h3, .requirements h3 {
+    width: 389px;
+    height: 46px;
+    text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    background-repeat: no-repeat;
+}
+
+.explanation h3 { background-image: url(wabt.gif); }
+.participation h3 { background-image: url(prtcp.gif); }
+.benefits h3 { background-image: url(bnfts.gif); }
+.requirements h3 { background-image: url(rqrmnts.gif); }
+
+/* SIDEBAR HEADERS */
+h3.select, h3.archives, h3.resources {
+    width: 192px;
+    height: 45px;
+    text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    background-repeat: no-repeat;
+}
+
+h3.select { background-image: url(desngs.gif); }
+h3.archives { background-image: url(archs.gif); }
+h3.resources { background-image: url(resrcs.gif); }
+
+/* LISTS */
+li {
+    padding: 0 0 6px 0;
+    text-transform: capitalize;
+}
+
+.design-selection a:link.c,
+.design-selection a.designer-name:visited {
+    display: inline;
+}
+
+.design-selection a {
+    display: block;
+}
+
+.design-selection ul li {
+    list-style-image: url(paperfolded.gif);
+}
+
+.design-archives ul li,
+.zen-resources ul li {
+    list-style-image: url(paper.gif);
+}
+
+/* LINKS */
+a:link {
+    text-decoration: none;
+    color: #CC0000;
+}
+
+a:visited {
+    text-decoration: none;
+    color: #6d0735;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #CC0000;
+}
