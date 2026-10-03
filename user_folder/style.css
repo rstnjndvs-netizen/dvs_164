@@ -1,0 +1,751 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #edfaff;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #153e47;
+    padding: 25px 15px;
+}
+
+.app {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.appointment-wide {
+    grid-column: 1 / -1;
+    min-height: 150px;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    min-height: 380px;
+    border-radius: 35px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #dff8e8,
+            #e9faf3
+        );
+
+    padding: 35px 55px;
+
+    display: flex;
+    justify-content: space-between;
+
+    position: relative;
+    overflow: hidden;
+
+    margin-bottom: 25px;
+}
+
+.hero::before {
+    content: "";
+
+    width: 250px;
+    height: 250px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.25);
+
+    position: absolute;
+
+    left: -60px;
+    top: -80px;
+}
+
+.hero-left {
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.header-logo {
+    width: 220px;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.ledger-text {
+    font-size: 18px;
+    color: #174f55;
+    margin-left: 10px;
+    margin-top: -5px;
+}
+
+.brand-icon {
+    font-size: 65px;
+    color: #ff7e92;
+}
+
+.brand h1 {
+    font-size: 54px;
+    line-height: 1;
+    color: #43a589;
+}
+
+.brand h1 b {
+    color: #ff8295;
+}
+
+.brand p {
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.welcome {
+    margin-top: 45px;
+}
+
+.welcome h2 {
+    font-size: 58px;
+    color: #14695f;
+}
+
+.welcome p {
+    margin-top: 12px;
+    font-size: 24px;
+    color: #647e82;
+}
+
+
+/* RIGHT SIDE */
+
+.hero-right {
+    z-index: 3;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 22px;
+}
+
+.profile {
+    text-align: center;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+
+    border-radius: 50%;
+
+    background: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 58px;
+
+    box-shadow: 0 5px 15px rgba(0,0,0,.08);
+}
+
+.profile-text {
+    font-size: 22px;
+    margin-top: 8px;
+}
+
+.profile-text i {
+    font-size: 16px;
+    margin-left: 8px;
+}
+
+
+/* TOGGLE */
+
+.theme-switch {
+    width: 140px;
+    height: 58px;
+
+    background: white;
+
+    border-radius: 35px;
+
+    padding: 5px;
+
+    display: flex;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,.10);
+}
+
+.sun,
+.moon {
+    flex: 1;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 25px;
+}
+
+.sun {
+    background: #88d6af;
+    color: #ffe671;
+}
+
+.moon {
+    background: #365771;
+    color: white;
+}
+
+
+/* BABY ART */
+
+.baby-art {
+    position: absolute;
+
+    bottom: -5px;
+    right: 100px;
+
+    font-size: 130px;
+
+    z-index: 1;
+}
+
+
+/* =========================
+   CALENDAR
+========================= */
+
+.calendar-section {
+    background: white;
+
+    border-radius: 35px;
+
+    padding: 30px;
+
+    box-shadow: 0 4px 20px rgba(62,117,124,.08);
+
+    margin-bottom: 25px;
+
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 25px;
+}
+
+.calendar-title {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+}
+
+.calendar-title i {
+    font-size: 50px;
+    color: #58ae91;
+}
+
+.calendar-title h2 {
+    font-size: 37px;
+    color: #0c625b;
+}
+
+.calendar-buttons {
+    display: flex;
+    gap: 14px;
+}
+
+.calendar-buttons button {
+    width: 55px;
+    height: 55px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #e6faef;
+
+    color: #14806f;
+
+    font-size: 24px;
+
+    cursor: pointer;
+}
+
+.calendar-buttons button:hover {
+    background: #cdf4df;
+}
+
+
+
+
+/* WEEK DAYS */
+
+.weekdays {
+    display: grid;
+
+    grid-template-columns: repeat(7, 1fr);
+
+    gap: 8px;
+
+    margin-bottom: 7px;
+}
+
+.weekdays div {
+    text-align: center;
+
+    padding: 13px;
+
+    border-radius: 9px;
+
+    font-size: 20px;
+}
+
+.weekdays .pink {
+    background: #ffe3eb;
+    color: #c94368;
+}
+
+.weekdays .blue {
+    background: #e0efff;
+}
+
+.weekdays .green {
+    background: #e4f9ed;
+    color: #13856e;
+}
+
+
+/* DAYS */
+
+.calendar-grid {
+    display: grid;
+
+    grid-template-columns: repeat(7, 1fr);
+
+    gap: 5px;
+}
+
+.calendar-grid > div {
+    min-height: 76px;
+
+    border: 1px solid #dce9ea;
+
+    border-radius: 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 24px;
+
+    background: #fff;
+}
+
+.active-day span {
+    width: 55px;
+    height: 55px;
+
+    background: #e7faef;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+}
+
+.active-day span::after {
+    content: "";
+
+    width: 8px;
+    height: 8px;
+
+    background: #1a9a70;
+
+    border-radius: 50%;
+
+    position: absolute;
+
+    bottom: 3px;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.section-title i {
+    font-size: 42px;
+    color: #5cad8e;
+}
+
+.section-title h2 {
+    font-size: 35px;
+    color: #116a62;
+}
+
+.status-grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 18px;
+
+    padding: 25px;
+}
+
+.status-card {
+    min-height: 145px;
+
+    border-radius: 16px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 18px;
+
+    position: relative;
+}
+
+.green-card {
+    background: #effcf4;
+    border: 1px solid #a5ddc6;
+}
+
+.pink-card {
+    background: #fff0f5;
+    border: 1px solid #f6c4d1;
+}
+
+.blue-card {
+    background: #edf8ff;
+    border: 1px solid #b7daf1;
+}
+
+.purple-card {
+    background: #f1f1ff;
+    border: 1px solid #c5c7ef;
+}
+
+
+/* STATUS ICONS */
+
+.card-icon {
+    width: 95px;
+    height: 95px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 42px;
+
+    margin-right: 22px;
+}
+
+.green-icon {
+    background: #cbf4df;
+    color: #2aa17b;
+}
+
+.pink-icon {
+    background: #ffd1e1;
+    color: #ed416e;
+}
+
+.blue-icon {
+    background: #d6efff;
+    color: #4e9ee9;
+}
+
+.purple-icon {
+    background: #dadaff;
+    color: #646bd2;
+}
+
+.card-text h3 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.status-label {
+    display: inline-block;
+
+    padding: 7px 20px;
+
+    border-radius: 25px;
+
+    color: white;
+
+    font-size: 18px;
+}
+
+.green-label {
+    background: #3bb486;
+}
+
+.pink-label {
+    background: #ef4e78;
+}
+
+.blue-label {
+    background: #58a8ee;
+}
+
+.arrow {
+    position: absolute;
+
+    right: 20px;
+
+    font-size: 23px;
+
+    color: #5d8488;
+}
+
+
+/* =========================
+   BOTTOM NAV
+========================= */
+
+.bottom-nav {
+    background: white;
+
+    min-height: 115px;
+
+    border-radius: 35px;
+
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    align-items: center;
+
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+
+    padding: 12px 10px;
+}
+
+.bottom-nav a {
+    text-decoration: none;
+
+    color: #5b7079;
+
+    text-align: center;
+
+    font-size: 18px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.bottom-nav a > i {
+    font-size: 38px;
+}
+
+.pink-nav {
+    color: #f47e9b;
+}
+
+.blue-nav {
+    color: #58a9ef;
+}
+
+.purple-nav {
+    color: #9264df;
+}
+
+
+/* ACTIVE HOME */
+
+.active-nav {
+    background: #e7faed;
+
+    border-radius: 28px;
+
+    padding: 10px;
+}
+
+.active-nav-icon {
+    font-size: 38px;
+    color: #52b18a;
+}
+
+.active-nav span {
+    color: #1a946f;
+    font-weight: bold;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .hero {
+        padding: 30px;
+    }
+
+    .brand h1 {
+        font-size: 38px;
+    }
+
+    .brand p {
+        font-size: 18px;
+    }
+
+    .welcome h2 {
+        font-size: 42px;
+    }
+
+    .welcome p {
+        font-size: 17px;
+    }
+
+    .baby-art {
+        font-size: 95px;
+        right: 130px;
+    }
+
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .hero {
+        min-height: 320px;
+
+        border-radius: 25px;
+
+        padding: 20px;
+    }
+
+    .brand-icon {
+        font-size: 42px;
+    }
+
+    .brand h1 {
+        font-size: 32px;
+    }
+
+    .brand p {
+        font-size: 14px;
+    }
+
+    .welcome {
+        margin-top: 45px;
+    }
+
+    .welcome h2 {
+        font-size: 40px;
+    }
+
+    .welcome p {
+        font-size: 15px;
+    }
+
+    .avatar {
+        width: 70px;
+        height: 70px;
+
+        font-size: 40px;
+    }
+
+    .theme-switch {
+        width: 100px;
+        height: 45px;
+    }
+
+    .baby-art {
+        font-size: 70px;
+        right: 75px;
+    }
+
+    .calendar-section {
+        padding: 15px;
+        border-radius: 25px;
+    }
+
+    .calendar-title h2 {
+        font-size: 25px;
+    }
+
+    .calendar-title i {
+        font-size: 35px;
+    }
+
+    .calendar-grid > div {
+        min-height: 50px;
+        font-size: 17px;
+    }
+
+    .weekdays div {
+        padding: 8px 3px;
+        font-size: 14px;
+    }
+
+    .status-card {
+        min-height: 110px;
+    }
+
+    .card-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 30px;
+    }
+
+    .card-text h3 {
+        font-size: 20px;
+    }
+
+    .bottom-nav a {
+        font-size: 12px;
+    }
+
+    .bottom-nav a > i,
+    .active-nav-icon {
+        font-size: 28px;
+    }
+
+}
