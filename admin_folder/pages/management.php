@@ -1,3 +1,9 @@
+<?php
+
+require_once "../auth.php";
+require_once "../connect.php";
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 

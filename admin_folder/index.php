@@ -1,45 +1,75 @@
 <?php
 
+require_once "auth.php";
 require_once "connect.php";
 
 
-/* =====================================
-   TOTAL REGISTERED INFANTS
-===================================== */
+/* =========================
+   TOTAL PATIENTS
+========================= */
 
 $result = $mysqli->query("
     SELECT COUNT(*) AS total
     FROM patients
 ");
 
-$row = $result->fetch_assoc();
+$totalPatients =
+    $result->fetch_assoc()["total"];
 
-$totalPatients = $row["total"];
 
-
-/* =====================================
-   OVERDUE VACCINATIONS
-===================================== */
+/* =========================
+   OVERDUE PATIENTS
+========================= */
 
 $result = $mysqli->query("
     SELECT COUNT(*) AS total
     FROM patients
-    WHERE
-        status = 'Overdue'
-        OR (
-            next_visit IS NOT NULL
-            AND next_visit < CURDATE()
-        )
+    WHERE next_visit IS NOT NULL
+      AND next_visit < CURDATE()
+      AND status != 'Completed'
 ");
 
-$row = $result->fetch_assoc();
+$overduePatients =
+    $result->fetch_assoc()["total"];
 
-$totalOverdue = $row["total"];
+
+/* =========================
+   UPCOMING APPOINTMENTS
+========================= */
+
+$result = $mysqli->query("
+    SELECT COUNT(*) AS total
+    FROM appointments
+    WHERE appointment_date >= CURDATE()
+      AND status IN (
+          'Pending',
+          'Approved',
+          'Rescheduled'
+      )
+");
+
+$upcomingAppointments =
+    $result->fetch_assoc()["total"];
 
 
-/* =====================================
-   NEXT VACCINE SCHEDULE
-===================================== */
+/* =========================
+   VACCINATIONS THIS MONTH
+========================= */
+
+$result = $mysqli->query("
+    SELECT COUNT(*) AS total
+    FROM vaccination_records
+    WHERE YEAR(date_given) = YEAR(CURDATE())
+      AND MONTH(date_given) = MONTH(CURDATE())
+");
+
+$vaccinationsThisMonth =
+    $result->fetch_assoc()["total"];
+
+
+/* =========================
+   NEXT UPCOMING VACCINE VISIT
+========================= */
 
 $result = $mysqli->query("
     SELECT
@@ -48,32 +78,93 @@ $result = $mysqli->query("
         next_visit,
         DATEDIFF(next_visit, CURDATE()) AS days_remaining
     FROM patients
-
-    WHERE
-        next_visit IS NOT NULL
-        AND next_visit >= CURDATE()
-        AND next_vaccine IS NOT NULL
-        AND next_vaccine != ''
-
+    WHERE next_visit IS NOT NULL
+      AND next_visit >= CURDATE()
+      AND status != 'Completed'
     ORDER BY next_visit ASC
-
     LIMIT 1
 ");
 
-$nextSchedule = $result->fetch_assoc();
+$nextSchedule =
+    $result->fetch_assoc();
 
 
-/* =====================================
-   TEMPORARY VALUES
-   These will become database-driven
-   when vaccination_records and
-   appointments tables are created.
-===================================== */
+/* =========================
+   RECENT USER ACTIVITY
+========================= */
 
-$vaccinationsThisMonth = "--";
+$result = $mysqli->query("
+    SELECT
+        user_activity_logs.id,
+        user_activity_logs.activity,
+        user_activity_logs.device,
+        user_activity_logs.created_at,
+        parent_users.full_name
+
+    FROM user_activity_logs
+
+    INNER JOIN parent_users
+        ON user_activity_logs.user_id = parent_users.id
+
+    ORDER BY user_activity_logs.created_at DESC
+
+    LIMIT 6
+");
+
+$recentActivities =
+    $result->fetch_all(MYSQLI_ASSOC);
+
+
+/* =========================
+   NOTIFICATION COUNT
+========================= */
+
+$result = $mysqli->query("
+    SELECT
+    (
+        (
+            SELECT COUNT(*)
+            FROM appointments
+            WHERE status = 'Pending'
+        )
+
+        +
+
+        (
+            SELECT COUNT(*)
+            FROM patients
+            WHERE next_visit IS NOT NULL
+              AND next_visit < CURDATE()
+              AND status != 'Completed'
+        )
+
+        +
+
+        (
+            SELECT COUNT(*)
+            FROM vaccines
+            WHERE status IN (
+                'Low Stock',
+                'Out of Stock',
+                'Expired'
+            )
+        )
+
+        +
+
+        (
+            SELECT COUNT(*)
+            FROM feedback
+            WHERE status = 'Open'
+        )
+
+    ) AS total
+");
+
+$notificationCount =
+    $result->fetch_assoc()["total"];
 
 ?>
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -93,16 +184,11 @@ $vaccinationsThisMonth = "--";
 
     <style>
 
-        /* =====================================
-           DASHBOARD EXTRA STYLES
-        ===================================== */
-
         .welcome-admin {
             font-size: 22px;
             font-weight: 700;
             color: #315f68;
         }
-
 
         /* CLICKABLE CARDS */
 
@@ -129,8 +215,7 @@ $vaccinationsThisMonth = "--";
                 rgba(70, 110, 110, 0.13);
         }
 
-
-        /* UPCOMING CARD */
+        /* UPCOMING */
 
         .upcoming {
             position: relative;
@@ -152,6 +237,12 @@ $vaccinationsThisMonth = "--";
             color: #7d6874;
         }
 
+        .appointment-count {
+            font-size: 28px;
+            font-weight: bold;
+            color: #40977f;
+            margin-top: 8px;
+        }
 
         /* NEXT VACCINE */
 
@@ -188,8 +279,7 @@ $vaccinationsThisMonth = "--";
             color: #468c7b;
         }
 
-
-        /* MONTHLY STATISTICS */
+        /* MONTHLY STATS */
 
         .tracking {
             cursor: pointer;
@@ -221,7 +311,7 @@ $vaccinationsThisMonth = "--";
 
         .stat-box {
             background:
-                rgba(255, 255, 255, 0.75);
+                rgba(255,255,255,0.75);
 
             border-radius: 14px;
 
@@ -248,6 +338,43 @@ $vaccinationsThisMonth = "--";
             color: #637f80;
         }
 
+        /* PROFILE / NOTIFICATIONS */
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-link {
+            text-decoration: none;
+            color: #315f68;
+            font-weight: 600;
+        }
+
+        .profile-link:hover {
+            color: #58af98;
+        }
+
+        .notification-badge {
+            display: inline-block;
+
+            min-width: 18px;
+
+            padding: 2px 6px;
+
+            margin-left: 3px;
+
+            border-radius: 12px;
+
+            background: #e65c73;
+
+            color: white;
+
+            font-size: 11px;
+
+            text-align: center;
+        }
 
         /* USER ACTIVITY */
 
@@ -273,7 +400,7 @@ $vaccinationsThisMonth = "--";
 
         .activity-row {
             background:
-                rgba(255, 255, 255, 0.9);
+                rgba(255,255,255,0.9);
 
             display: grid;
 
@@ -296,9 +423,12 @@ $vaccinationsThisMonth = "--";
 
             box-shadow:
                 0 3px 8px
-                rgba(0, 0, 0, 0.03);
+                rgba(0,0,0,0.03);
         }
 
+        .activity-row small {
+            color: #8a9fa3;
+        }
 
         /* MOBILE */
 
@@ -319,12 +449,15 @@ $vaccinationsThisMonth = "--";
                 display: none;
             }
 
+            .profile {
+                gap: 8px;
+            }
+
         }
 
     </style>
 
 </head>
-
 
 <body>
 
@@ -332,9 +465,7 @@ $vaccinationsThisMonth = "--";
 <div class="dashboard">
 
 
-    <!-- =====================================
-         SIDEBAR
-    ====================================== -->
+    <!-- SIDEBAR -->
 
     <aside class="sidebar">
 
@@ -388,33 +519,57 @@ $vaccinationsThisMonth = "--";
 
 
 
-    <!-- =====================================
-         MAIN
-    ====================================== -->
+    <!-- MAIN -->
 
     <main class="main">
 
 
-        <!-- =================================
-             TOP BAR
-        ================================== -->
+        <!-- TOP BAR -->
 
         <header class="topbar">
 
             <div class="welcome-admin">
-                Welcome, Admin!
+
+                Welcome,
+                <?= htmlspecialchars(
+                    $_SESSION["full_name"]
+                ) ?>!
+
             </div>
 
 
             <div class="profile">
 
-                <span>
-                    🔔
-                </span>
 
-                <span>
-                    👤 Profile
-                </span>
+                <a
+                    href="pages/notifications.php"
+                    class="profile-link"
+                >
+                    🔔 Notifications
+
+                    <?php if ($notificationCount > 0): ?>
+
+                        <span class="notification-badge">
+
+                            <?= (int) $notificationCount ?>
+
+                        </span>
+
+                    <?php endif; ?>
+
+                </a>
+
+
+                <a
+                    href="pages/profile.php"
+                    class="profile-link"
+                >
+                    👤
+                    <?= htmlspecialchars(
+                        $_SESSION["full_name"]
+                    ) ?>
+                </a>
+
 
             </div>
 
@@ -422,22 +577,15 @@ $vaccinationsThisMonth = "--";
 
 
 
-        <!-- =================================
-             DASHBOARD CARDS
-        ================================== -->
+        <!-- DASHBOARD -->
 
         <section class="content">
 
 
-            <!-- =================================
-                 UPCOMING APPOINTMENTS
-
-                 Clickable
-                 Goes to Management appointments
-            ================================== -->
+            <!-- UPCOMING APPOINTMENTS -->
 
             <a
-                href="pages/management.php?section=appointments"
+                href="pages/appointments.php"
                 class="card-link"
             >
 
@@ -445,13 +593,11 @@ $vaccinationsThisMonth = "--";
 
                     <div class="upcoming-content">
 
-
                         <img
                             src="./images/appointment.png"
                             alt="Appointments"
                             width="90"
                         >
-
 
                         <div class="upcoming-text">
 
@@ -459,12 +605,17 @@ $vaccinationsThisMonth = "--";
                                 Upcoming Appointments
                             </h2>
 
+                            <div class="appointment-count">
+
+                                <?= (int) $upcomingAppointments ?>
+
+                            </div>
+
                             <p class="view-link">
                                 View appointments →
                             </p>
 
                         </div>
-
 
                     </div>
 
@@ -474,11 +625,7 @@ $vaccinationsThisMonth = "--";
 
 
 
-            <!-- =================================
-                 NEXT VACCINE SCHEDULE
-
-                 NOT clickable
-            ================================== -->
+            <!-- NEXT VACCINE -->
 
             <div class="card vaccine">
 
@@ -488,7 +635,6 @@ $vaccinationsThisMonth = "--";
 
 
                 <?php if ($nextSchedule): ?>
-
 
                     <div class="vaccine-name">
 
@@ -550,24 +696,17 @@ $vaccinationsThisMonth = "--";
 
                 <?php else: ?>
 
-
                     <p>
                         No upcoming vaccine scheduled.
                     </p>
 
-
                 <?php endif; ?>
-
 
             </div>
 
 
 
-            <!-- =================================
-                 MONTHLY STATISTICS
-
-                 Clickable → Reports
-            ================================== -->
+            <!-- MONTHLY STATISTICS -->
 
             <a
                 href="pages/reports.php"
@@ -575,7 +714,6 @@ $vaccinationsThisMonth = "--";
             >
 
                 <div class="card tracking">
-
 
                     <div class="statistics-title">
 
@@ -593,13 +731,11 @@ $vaccinationsThisMonth = "--";
                     <div class="statistics-grid">
 
 
-                        <!-- VACCINATIONS THIS MONTH -->
-
                         <div class="stat-box">
 
                             <div class="stat-number">
 
-                                <?= $vaccinationsThisMonth ?>
+                                <?= (int) $vaccinationsThisMonth ?>
 
                             </div>
 
@@ -613,14 +749,11 @@ $vaccinationsThisMonth = "--";
                         </div>
 
 
-
-                        <!-- REGISTERED INFANTS -->
-
                         <div class="stat-box">
 
                             <div class="stat-number">
 
-                                <?= $totalPatients ?>
+                                <?= (int) $totalPatients ?>
 
                             </div>
 
@@ -634,14 +767,11 @@ $vaccinationsThisMonth = "--";
                         </div>
 
 
-
-                        <!-- OVERDUE -->
-
                         <div class="stat-box">
 
                             <div class="stat-number">
 
-                                <?= $totalOverdue ?>
+                                <?= (int) $overduePatients ?>
 
                             </div>
 
@@ -657,95 +787,194 @@ $vaccinationsThisMonth = "--";
 
                     </div>
 
-
                 </div>
 
             </a>
 
 
 
-            <!-- =================================
-                 RECENT USER ACTIVITY
-            ================================== -->
+            <!-- RECENT USER ACTIVITY -->
 
             <div class="card users">
 
-
-                <h3>
-                    Recent User Activity
-                </h3>
-
-
-                <div class="activity-heading">
-
-                    <span>
-                        User / Parent
-                    </span>
-
-                    <span>
-                        Device
-                    </span>
-
-                    <span class="activity-date">
-                        Last Activity
-                    </span>
-
-                </div>
+    <h3>
+        Recent User Activity
+    </h3>
 
 
+    <div class="activity-heading">
 
-                <!-- TEMPORARY PLACEHOLDERS -->
+        <span>
+            Parent / User
+        </span>
 
+        <span>
+            Activity
+        </span>
 
-                <div class="activity-row">
+        <span class="activity-date">
+            Last Activity
+        </span>
 
-                    <span>
-                        User 01
-                    </span>
-
-                    <span>
-                        Mobile
-                    </span>
-
-                    <span class="activity-date">
-                        --
-                    </span>
-
-                </div>
+    </div>
 
 
-                <div class="activity-row">
+    <?php if (count($recentActivities) > 0): ?>
 
-                    <span>
-                        User 02
-                    </span>
+        <?php foreach ($recentActivities as $activity): ?>
 
-                    <span>
-                        Mobile
-                    </span>
+            <div class="activity-row">
 
-                    <span class="activity-date">
-                        --
-                    </span>
+                <span>
 
-                </div>
+                    <strong>
+                        <?= htmlspecialchars(
+                            $activity["full_name"]
+                        ) ?>
+                    </strong>
+
+                    <?php if (!empty($activity["device"])): ?>
+
+                        <br>
+
+                        <small>
+                            <?= htmlspecialchars(
+                                $activity["device"]
+                            ) ?>
+                        </small>
+
+                    <?php endif; ?>
+
+                </span>
 
 
-                <div class="activity-row">
+                <span>
 
-                    <span>
-                        User 03
-                    </span>
+                    <?= htmlspecialchars(
+                        $activity["activity"]
+                    ) ?>
 
-                    <span>
-                        Desktop
-                    </span>
+                </span>
 
-                    <span class="activity-date">
-                        --
-                    </span>
 
-                </div>
+                <span class="activity-date">
+
+                    <?= date(
+                        "M j, Y g:i A",
+                        strtotime(
+                            $activity["created_at"]
+                        )
+                    ) ?>
+
+                </span>
+
+            </div>
+
+        <?php endforeach; ?>
+
+    <?php else: ?>
+
+        <div class="activity-row">
+
+            <span>
+                No user activity yet
+            </span>
+
+            <span>
+                --
+            </span>
+
+            <span class="activity-date">
+                --
+            </span>
+
+        </div>
+
+    <?php endif; ?>
+
+</div>
+
+
+                <?php if (count($recentActivities) > 0): ?>
+
+
+                    <?php foreach ($recentActivities as $activity): ?>
+
+
+                        <div class="activity-row">
+
+                            <span>
+
+                                <strong>
+
+                                    <?= htmlspecialchars(
+                                        $activity["full_name"]
+                                        ?? "Former Staff"
+                                    ) ?>
+
+                                </strong>
+
+                                <br>
+
+                                <small>
+
+                                    <?= htmlspecialchars(
+                                        $activity["role"]
+                                        ?? ""
+                                    ) ?>
+
+                                </small>
+
+                            </span>
+
+
+                            <span>
+
+                                <?= htmlspecialchars(
+                                    $activity["action"]
+                                ) ?>
+
+                            </span>
+
+
+                            <span class="activity-date">
+
+                                <?= date(
+                                    "M j, Y g:i A",
+                                    strtotime(
+                                        $activity["created_at"]
+                                    )
+                                ) ?>
+
+                            </span>
+
+                        </div>
+
+
+                    <?php endforeach; ?>
+
+
+                <?php else: ?>
+
+
+                    <div class="activity-row">
+
+                        <span>
+                            No activity yet
+                        </span>
+
+                        <span>
+                            --
+                        </span>
+
+                        <span class="activity-date">
+                            --
+                        </span>
+
+                    </div>
+
+
+                <?php endif; ?>
 
 
             </div>

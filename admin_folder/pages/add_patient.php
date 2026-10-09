@@ -104,7 +104,7 @@
         <div class="form-grid">
 
             <div class="form-group full">
-                <label>Baby Name</label>
+                <label>Baby Name (Surname, First Name)</label>
 
                 <input
                     type="text"
@@ -117,9 +117,9 @@
                 <label>Age</label>
 
                 <input
-                    type="number"
+                    type="text"
                     name="age"
-                    min="0"
+                    placeholder="Example: 6 weeks, 9 months"
                     required
                 >
             </div>
@@ -145,7 +145,7 @@
             </div>
 
             <div class="form-group">
-                <label>Relationship</label>
+                <label>Relationship (Surname, First Name)</label>
 
                 <input
                     type="text"

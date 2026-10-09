@@ -1,5 +1,6 @@
 <?php
 
+require_once "../auth.php";
 require_once "../connect.php";
 
 $result = $mysqli->query("
@@ -208,7 +209,7 @@ $patients = $result->fetch_all(MYSQLI_ASSOC);
                 </h1>
 
                 <a
-                    href="add-patient.php"
+                    href="add_patient.php"
                     class="add-btn"
                 >
                     + Add Patient
@@ -303,11 +304,16 @@ $patients = $result->fetch_all(MYSQLI_ASSOC);
 
                                     <a
                                         class="edit-btn"
-                                        href="edit-patient.php?id=<?= $patient["id"] ?>"
+                                        href="edit_patient.php?id=<?= $patient["id"] ?>"
                                     >
                                         Edit
                                     </a>
-
+                                    <a
+                                        class="edit-btn"
+                                        href="patient_history.php?id=<?= $patient["id"] ?>"
+                                    >
+                                        History
+                                    </a>
                                     <a
                                         class="delete-btn"
                                         href="../backend/delete_patient.php?id=<?= $patient["id"] ?>"

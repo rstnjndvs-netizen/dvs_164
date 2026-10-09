@@ -1,3 +1,21 @@
+<?php
+
+require_once "../auth.php";
+require_once "../connect.php";
+
+
+/* GET ANNOUNCEMENTS FROM DATABASE */
+
+$result = $mysqli->query("
+    SELECT *
+    FROM announcements
+    ORDER BY date_posted DESC, id DESC
+");
+
+$announcements = $result->fetch_all(MYSQLI_ASSOC);
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -25,7 +43,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-
             margin-bottom: 20px;
         }
 
@@ -36,16 +53,11 @@
 
         .add-announcement-btn {
             text-decoration: none;
-
             background: #58af98;
             color: white;
-
             padding: 11px 18px;
-
             border-radius: 10px;
-
             font-weight: bold;
-
             transition: 0.2s ease;
         }
 
@@ -55,18 +67,13 @@
 
         .announcement-grid {
             display: grid;
-
-            grid-template-columns:
-                repeat(2, 1fr);
-
+            grid-template-columns: repeat(2, 1fr);
             gap: 18px;
         }
 
         .announcement-card {
             background: white;
-
             border-radius: 16px;
-
             padding: 20px;
 
             box-shadow:
@@ -77,16 +84,13 @@
         .announcement-card h2 {
             font-size: 19px;
             color: #315f68;
-
             margin-bottom: 8px;
         }
 
         .announcement-message {
             font-size: 14px;
             color: #637f80;
-
             line-height: 1.5;
-
             margin-bottom: 15px;
         }
 
@@ -103,27 +107,18 @@
 
         .status-badge {
             display: inline-block;
-
             padding: 6px 10px;
-
             border-radius: 20px;
-
             font-size: 12px;
-
             font-weight: bold;
         }
 
-        .published {
+        .active {
             background: #e4f8ef;
             color: #3f8b74;
         }
 
-        .draft {
-            background: #fff1d8;
-            color: #b17b34;
-        }
-
-        .archived {
+        .inactive {
             background: #eceff1;
             color: #68777c;
         }
@@ -136,11 +131,8 @@
         .edit-btn,
         .delete-btn {
             text-decoration: none;
-
             padding: 8px 12px;
-
             border-radius: 8px;
-
             font-size: 13px;
             font-weight: bold;
         }
@@ -151,20 +143,20 @@
         }
 
         .delete-btn {
-            background: #ffe7ec;
-            color: #b65369;
-        }
+    background: #ffe7ec;
+    color: #b65369;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
 
         .empty-message {
             background: white;
-
             border-radius: 15px;
-
             padding: 30px;
-
             text-align: center;
-
             color: #80969a;
+            grid-column: 1 / -1;
         }
 
         @media (max-width: 800px) {
@@ -183,6 +175,7 @@
 
 <div class="dashboard">
 
+
     <!-- SIDEBAR -->
 
     <aside class="sidebar">
@@ -196,6 +189,7 @@
             >
 
         </div>
+
 
         <nav>
 
@@ -235,9 +229,13 @@
     </aside>
 
 
+
     <!-- MAIN -->
 
     <main class="main">
+
+
+        <!-- TOP BAR -->
 
         <header class="topbar">
 
@@ -250,6 +248,7 @@
             </div>
 
         </header>
+
 
 
         <div class="announcement-container">
@@ -273,124 +272,149 @@
             </div>
 
 
-            <!-- ANNOUNCEMENT LIST -->
+
+            <!-- ANNOUNCEMENTS -->
 
             <div class="announcement-grid">
 
 
-                <!-- SAMPLE ANNOUNCEMENT 1 -->
+                <?php if (count($announcements) > 0): ?>
 
-                <div class="announcement-card">
 
-                    <h2>
-                        Immunization Schedule Reminder
-                    </h2>
+                    <?php foreach ($announcements as $announcement): ?>
 
-                    <p class="announcement-message">
 
-                        Parents and guardians are reminded to check
-                        their child's upcoming vaccination schedule.
+                        <div class="announcement-card">
 
-                    </p>
 
-                    <div class="announcement-info">
+                            <!-- TITLE -->
 
-                        <span>
-                            October 3, 2026
-                        </span>
+                            <h2>
 
-                        <span class="status-badge published">
-                            Published
-                        </span>
+                                <?= htmlspecialchars(
+                                    $announcement["title"]
+                                ) ?>
+
+                            </h2>
+
+
+
+                            <!-- MESSAGE -->
+
+                            <p class="announcement-message">
+
+                                <?= nl2br(
+                                    htmlspecialchars(
+                                        $announcement["message"]
+                                    )
+                                ) ?>
+
+                            </p>
+
+
+
+                            <!-- DATE + STATUS -->
+
+                            <div class="announcement-info">
+
+                                <span>
+
+                                    <?= date(
+                                        "F j, Y g:i A",
+                                        strtotime(
+                                            $announcement["date_posted"]
+                                        )
+                                    ) ?>
+
+                                </span>
+
+
+                                <?php if (
+                                    $announcement["status"] === "Active"
+                                ): ?>
+
+                                    <span class="status-badge active">
+                                        Active
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="status-badge inactive">
+                                        Inactive
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </div>
+
+
+
+                            <!-- ACTIONS -->
+
+                            <div class="announcement-actions">
+
+
+                                <a
+                                    href="edit-announcement.php?id=<?= $announcement["id"] ?>"
+                                    class="edit-btn"
+                                >
+                                    Edit
+                                </a>
+
+
+                                <form
+    action="../backend/delete_announcement.php"
+    method="POST"
+    style="display:inline;"
+    onsubmit="return confirm('Are you sure you want to remove this announcement?');"
+>
+
+    <input
+        type="hidden"
+        name="id"
+        value="<?= (int) $announcement["id"] ?>"
+    >
+
+    <button
+        type="submit"
+        class="delete-btn"
+    >
+        Remove
+    </button>
+
+</form>
+
+
+                            </div>
+
+
+                        </div>
+
+
+                    <?php endforeach; ?>
+
+
+                <?php else: ?>
+
+
+                    <div class="empty-message">
+
+                        No announcements found.
 
                     </div>
 
-                    <div class="announcement-actions">
 
-                        <a
-                            href="edit-announcement.php?id=1"
-                            class="edit-btn"
-                        >
-                            Edit
-                        </a>
-
-                        <a
-                            href="#"
-                            class="delete-btn"
-                            onclick="
-                                alert(
-                                    'Delete functionality will be added later.'
-                                );
-                                return false;
-                            "
-                        >
-                            Remove
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <!-- SAMPLE ANNOUNCEMENT 2 -->
-
-                <div class="announcement-card">
-
-                    <h2>
-                        Health Center Schedule
-                    </h2>
-
-                    <p class="announcement-message">
-
-                        Please check the health center schedule
-                        before visiting for immunization services.
-
-                    </p>
-
-                    <div class="announcement-info">
-
-                        <span>
-                            October 5, 2026
-                        </span>
-
-                        <span class="status-badge draft">
-                            Draft
-                        </span>
-
-                    </div>
-
-                    <div class="announcement-actions">
-
-                        <a
-                            href="edit-announcement.php?id=2"
-                            class="edit-btn"
-                        >
-                            Edit
-                        </a>
-
-                        <a
-                            href="#"
-                            class="delete-btn"
-                            onclick="
-                                alert(
-                                    'Delete functionality will be added later.'
-                                );
-                                return false;
-                            "
-                        >
-                            Remove
-                        </a>
-
-                    </div>
-
-                </div>
+                <?php endif; ?>
 
 
             </div>
 
+
         </div>
 
+
     </main>
+
 
 </div>
 

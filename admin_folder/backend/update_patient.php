@@ -2,11 +2,13 @@
 
 require_once "../connect.php";
 
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+/* =========================
+   ONLY ALLOW POST
+========================= */
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../pages/records.php");
     exit;
-
 }
 
 
@@ -18,29 +20,23 @@ $id = (int) ($_POST["id"] ?? 0);
 
 $baby_name = trim($_POST["baby_name"] ?? "");
 
-$age = (int) ($_POST["age"] ?? 0);
+$age = trim($_POST["age"] ?? "");
 
-$birthday = $_POST["birthday"] ?? "";
+$birthday = trim($_POST["birthday"] ?? "");
 
 $guardian = trim($_POST["guardian"] ?? "");
 
-$relationship =
-    trim($_POST["relationship"] ?? "");
+$relationship = trim($_POST["relationship"] ?? "");
 
-$phone_number =
-    trim($_POST["phone_number"] ?? "");
+$phone_number = trim($_POST["phone_number"] ?? "");
 
-$last_vaccine =
-    trim($_POST["last_vaccine"] ?? "");
+$last_vaccine = trim($_POST["last_vaccine"] ?? "");
 
-$status =
-    trim($_POST["status"] ?? "");
+$status = trim($_POST["status"] ?? "");
 
-$next_vaccine =
-    trim($_POST["next_vaccine"] ?? "");
+$next_vaccine = trim($_POST["next_vaccine"] ?? "");
 
-$next_visit =
-    $_POST["next_visit"] ?? null;
+$next_visit = trim($_POST["next_visit"] ?? "");
 
 
 /* =========================
@@ -49,18 +45,15 @@ $next_visit =
 
 if (
     $id <= 0 ||
-    empty($baby_name) ||
-    empty($birthday) ||
-    empty($guardian) ||
-    empty($relationship) ||
-    empty($phone_number) ||
-    empty($status)
+    $baby_name === "" ||
+    $age === "" ||
+    $birthday === "" ||
+    $guardian === "" ||
+    $relationship === "" ||
+    $phone_number === "" ||
+    $status === ""
 ) {
-
-    die(
-        "Please complete all required fields."
-    );
-
+    die("Please complete all required fields.");
 }
 
 
@@ -69,21 +62,17 @@ if (
 ========================= */
 
 if ($next_visit === "") {
-
     $next_visit = null;
-
 }
 
 
 /* =========================
-   UPDATE DATABASE
+   PREPARE UPDATE
 ========================= */
 
-$stmt = $mysqli->prepare("
+$sql = "
     UPDATE patients
-
     SET
-
         baby_name = ?,
         age = ?,
         birthday = ?,
@@ -94,14 +83,18 @@ $stmt = $mysqli->prepare("
         status = ?,
         next_vaccine = ?,
         next_visit = ?
-
     WHERE id = ?
-");
+";
 
+$stmt = $mysqli->prepare($sql);
+
+
+/* =========================
+   BIND VALUES
+========================= */
 
 $stmt->bind_param(
-    "sissssssssi",
-
+    "ssssssssssi",
     $baby_name,
     $age,
     $birthday,
@@ -116,17 +109,20 @@ $stmt->bind_param(
 );
 
 
+/* =========================
+   EXECUTE
+========================= */
+
 $stmt->execute();
+
+$stmt->close();
 
 
 /* =========================
    RETURN TO RECORDS
 ========================= */
 
-header(
-    "Location: ../pages/records.php"
-);
-
+header("Location: ../pages/records.php");
 exit;
 
 ?>

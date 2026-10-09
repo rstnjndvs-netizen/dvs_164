@@ -48,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     ");
 
     $stmt->bind_param(
-        "sissssssss",
+        "ssssssssss",
         $baby_name,
         $age,
         $birthday,

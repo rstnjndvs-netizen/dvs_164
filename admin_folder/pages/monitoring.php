@@ -1,6 +1,17 @@
 <?php
 
+require_once "../auth.php";
 require_once "../connect.php";
+
+/* AUTOMATICALLY MARK OVERDUE PATIENTS */
+
+$mysqli->query("
+    UPDATE patients
+    SET status = 'Overdue'
+    WHERE next_visit IS NOT NULL
+      AND next_visit < CURDATE()
+      AND status != 'Completed'
+");
 
 /* =====================================
    OVERDUE PATIENTS
